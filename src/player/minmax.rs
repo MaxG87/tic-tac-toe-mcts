@@ -2,9 +2,12 @@ use crate::game_state_storage::{GameStateStorage, NaiveGameStateStorage};
 use crate::interfaces::{
     Evaluation, GameResult, GameState, Placement, Player, PlayerID, TicTacToeReferee,
 };
+use anyhow;
 use std::iter::Iterator;
+use std::num::NonZero;
 
-type DepthT = u8;
+type DepthRaw = u8;
+type DepthT = NonZero<DepthRaw>;
 
 const DEFEAT: f32 = -1.0;
 const VICTORY: f32 = 1.0;
@@ -36,21 +39,30 @@ fn get_maximum(evaluations: &Evaluation) -> f32 {
 }
 
 impl<'player> MinMaxPlayer<'player> {
-    pub fn new<T: Into<DepthT>>(
+    pub fn new<T>(
         max_depth: T,
         other_id: PlayerID,
         game_state_storage: NaiveGameStateStorage<GameState, Evaluation, DepthT>,
         referee: &'player dyn TicTacToeReferee,
         self_id: PlayerID,
-    ) -> Self {
-        let max_depth = max_depth.into();
-        Self {
+    ) -> anyhow::Result<Self>
+    where
+        DepthRaw: TryFrom<T>,
+        T: std::fmt::Display + Clone + Copy,
+    {
+        // let max_depth = max_depth.into();
+        let max_depth = DepthRaw::try_from(max_depth).ok().and_then(DepthT::new).ok_or_else(|| {
+            anyhow::anyhow!(
+                "Lookahead must be a non-zero value that fits in a u8. Got: {max_depth}"
+            )
+        })?;
+        Ok(Self {
             max_depth,
             other_id,
             game_state_storage,
             referee,
             self_id,
-        }
+        })
     }
 
     fn get_evaluations(
@@ -64,8 +76,7 @@ impl<'player> MinMaxPlayer<'player> {
             return evaluations.to_owned();
         }
         let evaluations = match args.max_depth {
-            0 => panic!("Lookahead must be at least 1!"),
-            1 => self.get_evaluations_1(board, args),
+            DepthT::MIN => self.get_evaluations_1(board, args),
             _ => self.get_evaluations_n(board, args),
         };
         self.game_state_storage.register_game_state(
@@ -136,11 +147,6 @@ impl<'player> MinMaxPlayer<'player> {
             DEFEAT,
         );
         let mut temporary_board = board.clone();
-        let pass_down_args = GetEvaluationsArgs {
-            other_id: args.self_id,
-            self_id: args.other_id,
-            max_depth: args.max_depth - 1,
-        };
 
         for (pp, old_board_val) in board.iter_2d() {
             let move_result =
@@ -151,6 +157,15 @@ impl<'player> MinMaxPlayer<'player> {
                 GameResult::Victory => VICTORY,
                 GameResult::Draw => DRAW,
                 GameResult::Undecided => {
+                    let raw = args.max_depth.get();
+                    let decr = DepthT::new(raw - 1).expect(
+                        "At this point, raw depth must be greater than 1. Got: {raw}",
+                    );
+                    let pass_down_args = GetEvaluationsArgs {
+                        other_id: args.self_id,
+                        self_id: args.other_id,
+                        max_depth: decr,
+                    };
                     let pp_evaluations =
                         self.get_evaluations(&mut temporary_board, &pass_down_args);
                     -get_maximum(&pp_evaluations)
@@ -208,7 +223,7 @@ mod tests {
             [0.0, 0.0, 0.0, 1.0, 0.0],
             [1.0, 0.0, 0.0, 0.0, 0.0],
         ]).unwrap(),
-        1
+        DepthT::new(1).unwrap()
     )]
     // indirect winning moves
     #[case(GameState::new_with_values(
@@ -226,17 +241,17 @@ mod tests {
             [0.0, 0.0, 1.0, 0.0],
             [0.0, 0.0, 0.0, 0.0],
         ]).unwrap(),
-        3
+        DepthT::new(3).unwrap()
     )]
     fn correct_moves_are_found(
         #[case] board: GameState,
         #[case] expected: Placement,
-        #[case] lookahead: u8,
+        #[case] lookahead: DepthT,
     ) {
         let winning_length = 3_u8;
         let other_id = 1;
         let self_id = 0;
-        let game_state_storage = NaiveGameStateStorage::<_, _, _>::new();
+        let game_state_storage = NaiveGameStateStorage::new();
 
         let mut referee = NaiveReferee::new(winning_length);
         let mut player = MinMaxPlayer {
