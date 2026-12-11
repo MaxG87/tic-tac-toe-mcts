@@ -1,6 +1,6 @@
-MCTS AI for Tic Tac Toe
+# AI framework for Tic Tac Toe
 
-This project exists so I have a playground to explore two concepts I want to
+This project exists to provide a playground to explore two concepts I want to
 get more familiar with. The one concept is doing non-trivial programming work
 in [Rust](https://www.rust-lang.org/). The other concept is to explore [Monte
 Carlo Tree Search](https://en.wikipedia.org/wiki/Monte_Carlo_tree_search).
@@ -23,8 +23,7 @@ The main game uses the exploiting arena: it picks the first highest-weight
 legal move, so `guessing` is deterministic in the main game. MCTS simulations
 instead use the exploring arena, which samples moves according to their weights.
 
-`minmax` accepts `--depth` (default 4); `mcts` accepts `--samples` (default
-1000) and `--rollout guessing|one-lookahead` (default `guessing`). The same
+`minmax` accepts `--depth` (default 4); `mcts` accepts `--samples` (default 1000) and `--rollout guessing|one-lookahead` (default `guessing`). The same
 rollout policy is used for both sides in a simulation. Depth, sample count,
 board size, and win length must be positive, and win length cannot exceed
 board size. Search costs grow quickly with board size and depth.
