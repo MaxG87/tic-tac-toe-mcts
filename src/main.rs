@@ -15,6 +15,8 @@ mod game_state_storage;
 mod interfaces;
 mod player;
 mod referee;
+#[cfg(test)]
+mod test_utils;
 
 struct MctsResources {
     players: [Box<dyn Player>; 2],

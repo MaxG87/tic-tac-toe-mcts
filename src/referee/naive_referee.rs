@@ -229,6 +229,44 @@ mod tests {
         1,
         GameResult::Undecided,
     )]
+    // draw - last free cell is taken without completing a line
+    #[case(GameState::new_with_values(
+        [
+            [Some(0), Some(1), Some(0)],
+            [Some(0), Some(1), Some(1)],
+            [Some(1), Some(0), None],
+        ]
+    ).unwrap(),
+        PointPlacement{row: 2, column: 2},
+        3,
+        0,
+        GameResult::Draw,
+    )]
+    // illegal move - out of bounds in column direction
+    #[case(GameState::new_with_values(
+        [
+            [Some(0), None],
+            [None, None]
+        ]
+    ).unwrap(),
+        PointPlacement{row: 0, column: 2},
+        2,
+        1,
+        GameResult::IllegalMove,
+    )]
+    // an existing line of the opponent is not a victory for the mover
+    #[case(GameState::new_with_values(
+        [
+            [Some(1), Some(1), None],
+            [Some(0), None, None],
+            [None, None, None],
+        ]
+    ).unwrap(),
+        PointPlacement{row: 2, column: 2},
+        2,
+        0,
+        GameResult::Undecided,
+    )]
     fn referee_judges_board_correctly(
         #[case] mut board: GameState,
         #[case] next_move: PointPlacement,
@@ -237,7 +275,13 @@ mod tests {
         #[case] expected: GameResult,
     ) {
         let referee = NaiveReferee::new(winning_length);
+        let before = board.clone();
         let result = referee.receive_move(&mut board, next_move, player);
         assert_eq!(result, expected);
+        if expected == GameResult::IllegalMove {
+            assert_eq!(board, before, "illegal moves must not change the board");
+        } else {
+            assert_eq!(board[next_move], Some(player).into());
+        }
     }
 }

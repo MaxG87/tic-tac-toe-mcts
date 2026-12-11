@@ -16,8 +16,13 @@ pub enum PlayerConfig {
     Cli,
     Guessing,
     OneLookahead,
-    MinMax { depth: MinMaxDepthT },
-    Mcts { samples: MctsNumSamplesT, rollout: Rollout },
+    MinMax {
+        depth: MinMaxDepthT,
+    },
+    Mcts {
+        samples: MctsNumSamplesT,
+        rollout: Rollout,
+    },
 }
 
 pub struct Config {
@@ -111,9 +116,7 @@ fn player_config(name: &str, args: &ArgMatches) -> PlayerConfig {
             depth: *args.get_one("depth").expect("depth has a default"),
         },
         "mcts" => PlayerConfig::Mcts {
-            samples: *args
-                .get_one("samples")
-                .expect("samples has a default"),
+            samples: *args.get_one("samples").expect("samples has a default"),
             rollout: match args.get_one::<String>("rollout").map(String::as_str) {
                 Some("guessing") => Rollout::Guessing,
                 Some("one-lookahead") => Rollout::OneLookahead,
