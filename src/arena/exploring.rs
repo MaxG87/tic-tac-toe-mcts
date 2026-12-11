@@ -70,7 +70,9 @@ impl<'arena> ExploringTicTacToeArena<'arena> {
 
         // Sample candidate from eligble options
         let mut rng = rng();
-        let dist = WeightedIndex::new(weights).unwrap();
+        let dist = WeightedIndex::new(weights).expect(
+            "Unreachable by construction! All weights are non-negative and at least one weight is non-zero, so the distribution is valid.",
+        );
         let sampled_idx = dist.sample(&mut rng);
         Some(pps[sampled_idx])
     }
@@ -208,7 +210,7 @@ mod tests {
     ) {
         let mut player0 = FixedPlayer::new(id0, placement(vec![vec![1.0]]));
         let mut player1 = FixedPlayer::new(id1, placement(vec![vec![1.0]]));
-        let mut referee = NaiveReferee::new(3);
+        let mut referee = NaiveReferee::new(3u16);
         ExploringTicTacToeArena::new(
             board(vec![vec![None]]),
             [&mut player0, &mut player1],
@@ -228,7 +230,7 @@ mod tests {
     ) {
         let mut player0 = FixedPlayer::new(id0, placement(vec![vec![1.0]]));
         let mut player1 = FixedPlayer::new(id1, placement(vec![vec![1.0]]));
-        let mut referee = NaiveReferee::new(3);
+        let mut referee = NaiveReferee::new(3u16);
         ExploringTicTacToeArena::new(
             board(vec![vec![None]]),
             [&mut player0, &mut player1],
