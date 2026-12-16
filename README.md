@@ -5,6 +5,17 @@ get more familiar with. The one concept is doing non-trivial programming work
 in [Rust](https://www.rust-lang.org/). The other concept is to explore [Monte
 Carlo Tree Search](https://en.wikipedia.org/wiki/Monte_Carlo_tree_search).
 
+## Development
+
+CI runs the following checks on the stable Rust toolchain:
+
+```sh
+cargo fmt --all -- --check
+cargo check --locked --all-targets
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+```
+
 ## CLI
 
 Run a game by choosing player 0, `vs`, and player 1. Player 0 moves first.
