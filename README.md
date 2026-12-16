@@ -16,6 +16,8 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
+Dependabot checks Cargo and GitHub Actions dependencies for updates weekly.
+
 ## CLI
 
 Run a game by choosing player 0, `vs`, and player 1. Player 0 moves first.
