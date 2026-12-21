@@ -1,8 +1,9 @@
 use clap::{Arg, ArgMatches, Command, error::ErrorKind, value_parser};
+use std::num::NonZeroU8;
 
 use crate::interfaces::{BoardSizeT, WinLengthT};
 
-type MinMaxDepthT = u8;
+type MinMaxDepthT = NonZeroU8;
 type MctsNumSamplesT = u16;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -42,7 +43,7 @@ fn player_commands(first: bool) -> Vec<Command> {
                 Arg::new("depth")
                     .long("depth")
                     .help("Search depth (at least 1)")
-                    .value_parser(value_parser!(MinMaxDepthT).range(1..))
+                    .value_parser(value_parser!(MinMaxDepthT))
                     .default_value("4"),
             ),
         Command::new("mcts")
@@ -182,10 +183,31 @@ mod tests {
         assert_eq!(
             config.players,
             [
-                PlayerConfig::MinMax { depth: 2 },
+                PlayerConfig::MinMax {
+                    depth: NonZeroU8::new(2).unwrap(),
+                },
                 PlayerConfig::Mcts {
                     samples: 12,
                     rollout: Rollout::OneLookahead,
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn parses_default_and_maximum_minmax_depths() {
+        let matches = command()
+            .try_get_matches_from(["game", "minmax", "vs", "minmax", "--depth", "255"])
+            .unwrap();
+        let config = config(&matches).unwrap();
+        assert_eq!(
+            config.players,
+            [
+                PlayerConfig::MinMax {
+                    depth: NonZeroU8::new(4).unwrap(),
+                },
+                PlayerConfig::MinMax {
+                    depth: NonZeroU8::new(255).unwrap(),
                 },
             ]
         );
@@ -197,6 +219,8 @@ mod tests {
             vec!["game", "cli", "--depth", "2", "vs", "guessing"],
             vec!["game", "minmax", "vs", "cli", "--depth", "2"],
             vec!["game", "minmax", "--depth", "0", "vs", "cli"],
+            vec!["game", "cli", "vs", "minmax", "--depth", "0"],
+            vec!["game", "minmax", "--depth", "256", "vs", "cli"],
             vec!["game", "mcts", "--samples", "0", "vs", "cli"],
             vec!["game", "--size", "0", "cli", "vs", "cli"],
             vec!["game", "cli", "vs"],

@@ -47,6 +47,9 @@ fn player_specific_options_are_rejected() {
     for args in [
         vec!["cli", "--depth", "2", "vs", "guessing"],
         vec!["minmax", "vs", "cli", "--depth", "2"],
+        vec!["minmax", "--depth", "0", "vs", "cli"],
+        vec!["cli", "vs", "minmax", "--depth", "0"],
+        vec!["minmax", "--depth", "256", "vs", "cli"],
         vec!["--size", "2", "--win-length", "3", "guessing", "vs", "cli"],
     ] {
         let output = game(&args);

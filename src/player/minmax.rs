@@ -3,8 +3,9 @@ use crate::interfaces::{
     Evaluation, GameResult, GameState, Placement, Player, PlayerID, TicTacToeReferee,
 };
 use std::iter::Iterator;
+use std::num::NonZeroU8;
 
-type DepthT = u8;
+type DepthT = NonZeroU8;
 
 const DEFEAT: f32 = -1.0;
 const VICTORY: f32 = 1.0;
@@ -36,14 +37,13 @@ fn get_maximum(evaluations: &Evaluation) -> f32 {
 }
 
 impl<'player> MinMaxPlayer<'player> {
-    pub fn new<T: Into<DepthT>>(
-        max_depth: T,
+    pub fn new(
+        max_depth: DepthT,
         other_id: PlayerID,
         game_state_storage: NaiveGameStateStorage<GameState, Evaluation, DepthT>,
         referee: &'player dyn TicTacToeReferee,
         self_id: PlayerID,
     ) -> Self {
-        let max_depth = max_depth.into();
         Self {
             max_depth,
             other_id,
@@ -63,10 +63,9 @@ impl<'player> MinMaxPlayer<'player> {
         {
             return evaluations.to_owned();
         }
-        let evaluations = match args.max_depth {
-            0 => panic!("Lookahead must be at least 1!"),
-            1 => self.get_evaluations_1(board, args),
-            _ => self.get_evaluations_n(board, args),
+        let evaluations = match DepthT::new(args.max_depth.get() - 1) {
+            None => self.get_evaluations_1(board, args),
+            Some(next_depth) => self.get_evaluations_n(board, args, next_depth),
         };
         self.game_state_storage.register_game_state(
             board,
@@ -129,6 +128,7 @@ impl<'player> MinMaxPlayer<'player> {
         &mut self,
         board: &GameState,
         args: &GetEvaluationsArgs,
+        next_depth: DepthT,
     ) -> Evaluation {
         let mut evaluation = Evaluation::new(
             board.get_number_of_rows(),
@@ -139,7 +139,7 @@ impl<'player> MinMaxPlayer<'player> {
         let pass_down_args = GetEvaluationsArgs {
             other_id: args.self_id,
             self_id: args.other_id,
-            max_depth: args.max_depth - 1,
+            max_depth: next_depth,
         };
 
         for (pp, old_board_val) in board.iter_2d() {
@@ -240,7 +240,7 @@ mod tests {
 
         let mut referee = NaiveReferee::new(winning_length);
         let mut player = MinMaxPlayer {
-            max_depth: lookahead,
+            max_depth: DepthT::new(lookahead).unwrap(),
             self_id,
             other_id,
             game_state_storage,
