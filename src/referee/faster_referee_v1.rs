@@ -55,9 +55,13 @@ impl FasterRefereeV1 {
 
     fn evaluate_board(&self, board: &GameState, player: PlayerID) -> GameResult {
         let mut has_free_cells = false;
+        let player_cell = Some(player).into();
 
         for (pp, value) in board.iter_2d() {
             has_free_cells |= value.is_free();
+            if *value != player_cell {
+                continue;
+            }
             for cur in &DELTAS {
                 if self.has_winning_state_in_direction(cur, pp, board, player) {
                     return GameResult::Victory;
@@ -77,9 +81,6 @@ impl FasterRefereeV1 {
         board: &GameState,
         player: PlayerID,
     ) -> bool {
-        if board[start_pp] != Some(player).into() {
-            return false;
-        }
         let max_row = i32::from(board.get_number_of_rows());
         let max_column = i32::from(board.get_number_of_columns());
         let mut cur_pp = start_pp;
