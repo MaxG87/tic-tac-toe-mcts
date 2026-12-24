@@ -56,12 +56,18 @@ impl NaiveReferee {
     fn evaluate_board(&self, board: &GameState, player: PlayerID) -> GameResult {
         let mut has_free_cells = false;
         let player_cell = Some(player).into();
+        let ncolumns = usize::from(board.get_number_of_columns());
 
-        for (pp, value) in board.iter_2d() {
+        for (index, value) in board.iter().enumerate() {
             has_free_cells |= value.is_free();
             if *value != player_cell {
                 continue;
             }
+            #[allow(clippy::cast_possible_truncation)]
+            let pp = PointPlacement {
+                row: (index / ncolumns) as BoardSizeT,
+                column: (index % ncolumns) as BoardSizeT,
+            };
             for cur in &DELTAS {
                 if self.has_winning_state_in_direction(cur, pp, board, player) {
                     return GameResult::Victory;

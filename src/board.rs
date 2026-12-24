@@ -176,6 +176,10 @@ impl<T: std::marker::Copy> Board<T> {
             (pp, val)
         })
     }
+
+    pub(crate) fn iter(&self) -> impl Iterator<Item = &T> {
+        self.board.iter()
+    }
     pub fn into_iter_2d(self) -> impl Iterator<Item = (PointPlacement, T)> {
         let ncolumns = usize::from(self.ncolumns);
         self.board.into_iter().enumerate().map(move |(index, val)| {
