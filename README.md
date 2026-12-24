@@ -18,6 +18,12 @@ cargo test --locked
 
 Dependabot checks Cargo and GitHub Actions dependencies for updates weekly.
 
+Run `cargo bench --bench referee_scenarios` to measure both referees on empty,
+midgame, winning, drawn, and illegal-move positions. Criterion saves results
+under `target/criterion`; use `-- --save-baseline before` and later
+`-- --baseline before` to compare changes. Legal-move timings include resetting
+the played cell so each iteration starts from the same position.
+
 ## CLI
 
 Run a game by choosing player 0, `vs`, and player 1. Player 0 moves first.
