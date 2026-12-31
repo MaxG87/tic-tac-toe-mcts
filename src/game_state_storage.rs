@@ -42,8 +42,17 @@ impl<KeyT: Clone + Eq + Hash, Payload, DepthT: std::cmp::PartialOrd + Copy>
     /// * `payload` - The payload for the given board.
     /// * `depth` - The search depth used to derive the payload.
     fn register_game_state(&mut self, board: &KeyT, payload: Payload, depth: DepthT) {
-        if self.get_payload(board, depth).is_none() {
-            self.storage.insert(board.clone(), (depth, payload));
+        match self.storage.get_mut(board) {
+            Some((stored_depth, stored_payload)) => {
+                if *stored_depth >= depth {
+                    return;
+                }
+                *stored_depth = depth;
+                *stored_payload = payload;
+            }
+            None => {
+                self.storage.insert(board.clone(), (depth, payload));
+            }
         }
     }
     /// Retrieves the payload for a given board.
