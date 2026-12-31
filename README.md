@@ -23,6 +23,8 @@ midgame, winning, drawn, and illegal-move positions. Criterion saves results
 under `target/criterion`; use `-- --save-baseline before` and later
 `-- --baseline before` to compare changes. Legal-move timings include resetting
 the played cell so each iteration starts from the same position.
+Run `cargo bench --bench board_construction` to measure matrix-to-board
+construction and invalid row validation.
 
 ## CLI
 

@@ -36,3 +36,7 @@ harness = false
 [[bench]]
 name = "referee_scenarios"
 harness = false
+
+[[bench]]
+name = "board_construction"
+harness = false
