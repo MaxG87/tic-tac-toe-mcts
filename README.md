@@ -25,6 +25,8 @@ under `target/criterion`; use `-- --save-baseline before` and later
 the played cell so each iteration starts from the same position.
 Run `cargo bench --bench board_construction` to measure matrix-to-board
 construction and invalid row validation.
+Run `cargo bench --bench game_state_storage` to measure cache registrations
+for new entries and updates at different search depths.
 
 ## CLI
 

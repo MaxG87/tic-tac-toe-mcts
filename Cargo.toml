@@ -40,3 +40,7 @@ harness = false
 [[bench]]
 name = "board_construction"
 harness = false
+
+[[bench]]
+name = "game_state_storage"
+harness = false
