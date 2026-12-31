@@ -1,6 +1,5 @@
 use crate::interfaces::{BoardSizeT, PointPlacement};
 use anyhow::Context;
-use std::collections::HashSet;
 use std::ops::IndexMut;
 use std::{
     iter::{Iterator, zip},
@@ -70,22 +69,24 @@ impl<T: std::marker::Copy> Board<T> {
         Matrix: AsRef<[Row]>,
         Row: AsRef<[U]>,
     {
-        let ncolumns = values
-            .as_ref()
-            .iter()
-            .map(|row| row.as_ref().len())
-            .collect::<HashSet<_>>();
-
-        if ncolumns.contains(&0) {
-            anyhow::bail!("All rows must be bigger than 0!")
-        } else if ncolumns.len() > 1 {
-            anyhow::bail!("Not all rows are of same length!")
+        let rows = values.as_ref();
+        let first = rows
+            .first()
+            .context("Provided values matrix has no rows!")?;
+        let ncolumns = first.as_ref().len();
+        let mut unequal_rows = false;
+        for row in rows {
+            let len = row.as_ref().len();
+            if len == 0 {
+                anyhow::bail!("All rows must be bigger than 0!");
+            }
+            unequal_rows |= len != ncolumns;
         }
-        let ncolumns = match ncolumns.into_iter().next() {
-            None => anyhow::bail!("Provided values matrix has no rows!"),
-            Some(val) => u16::try_from(val)
-                .context("Number of columns too big. Must fit in u16!")?,
-        };
+        if unequal_rows {
+            anyhow::bail!("Not all rows are of same length!");
+        }
+        let ncolumns = u16::try_from(ncolumns)
+            .context("Number of columns too big. Must fit in u16!")?;
 
         let board = values
             .as_ref()
